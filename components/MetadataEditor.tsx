@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Project } from '../types';
 import { Wand2 } from './ui/Icons';
@@ -30,19 +31,27 @@ const MetadataEditor: React.FC<Props> = ({ project, onChange }) => {
     setLoading(true);
     try {
         const result = await enhanceMetadata(metadata.title);
+        
+        let newAudience = metadata.audience;
+        if (['kids', 'teens', 'adults', 'all-ages'].includes(result.audience)) {
+            newAudience = result.audience;
+        }
+
         onChange({
             ...project,
             book: {
                 ...project.book,
                 metadata: {
                     ...project.book.metadata,
-                    subtitle: result.subtitle,
-                    keywords: result.keywords || []
+                    subtitle: result.subtitle || project.book.metadata.subtitle,
+                    keywords: result.keywords && Array.isArray(result.keywords) ? result.keywords : project.book.metadata.keywords,
+                    audience: newAudience
                 }
             }
         });
     } catch (e) {
-        alert("Failed to generate metadata. Check API Key.");
+        console.error(e);
+        alert("Failed to generate metadata. Please check your API Key and try again.");
     } finally {
         setLoading(false);
     }
@@ -52,16 +61,23 @@ const MetadataEditor: React.FC<Props> = ({ project, onChange }) => {
     <div className="space-y-6 max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-sm border border-slate-200">
       <div className="flex justify-between items-center border-b border-slate-100 pb-4">
         <h2 className="text-xl font-semibold text-slate-800">Book Metadata</h2>
-        <button 
-            onClick={handleMagicFill}
-            disabled={loading || !metadata.title}
-            className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md text-white transition-colors
-                ${loading || !metadata.title ? 'bg-purple-300 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700'}
-            `}
-        >
-            <Wand2 size={16} />
-            {loading ? "Magic Working..." : "Auto-Fill with AI"}
-        </button>
+        <div className="relative group">
+            <button 
+                onClick={handleMagicFill}
+                disabled={loading || !metadata.title}
+                className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md text-white transition-colors
+                    ${loading || !metadata.title ? 'bg-purple-300 cursor-not-allowed' : 'bg-purple-600 hover:bg-purple-700'}
+                `}
+            >
+                <Wand2 size={16} />
+                {loading ? "Magic Working..." : "Auto-Fill with AI"}
+            </button>
+            {!metadata.title && (
+                <div className="absolute bottom-full mb-2 right-0 w-48 text-xs bg-slate-800 text-white p-2 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                    Enter a Title first to enable AI generation.
+                </div>
+            )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

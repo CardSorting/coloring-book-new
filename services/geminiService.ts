@@ -64,7 +64,7 @@ export const generateBookIdeas = async (theme: string, count: number = 5): Promi
 
 export const enhanceMetadata = async (currentTitle: string): Promise<any> => {
     const ai = getClient();
-    const prompt = `Given the coloring book title "${currentTitle}", suggest a subtitle, 5 keywords, and an audience description.`;
+    const prompt = `Given the coloring book title "${currentTitle}", suggest a catchy subtitle, 5 relevant keywords, and the best target audience category (kids, teens, adults, or all-ages).`;
     
     try {
         const response = await ai.models.generateContent({
@@ -80,13 +80,19 @@ export const enhanceMetadata = async (currentTitle: string): Promise<any> => {
                             type: Type.ARRAY,
                             items: { type: Type.STRING }
                         },
-                        audienceReasoning: { type: Type.STRING }
-                    }
+                        audience: { 
+                            type: Type.STRING,
+                            enum: ["kids", "teens", "adults", "all-ages"]
+                        }
+                    },
+                    required: ["subtitle", "keywords", "audience"]
                 }
             }
         });
         
-        return JSON.parse(response.text || "{}");
+        const text = response.text;
+        if (!text) throw new Error("No response text from Gemini");
+        return JSON.parse(text);
     } catch (e) {
         console.error("Gemini Metadata Error", e);
         throw e;

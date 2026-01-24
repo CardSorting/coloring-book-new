@@ -15,7 +15,9 @@ import {
   AlertCircle,
   Loader2,
   Upload,
-  X
+  X,
+  ArrowRight,
+  FileJson
 } from 'lucide-react';
 
 export {
@@ -34,5 +36,7 @@ export {
   AlertCircle,
   Loader2,
   Upload,
-  X
+  X,
+  ArrowRight,
+  FileJson
 };
